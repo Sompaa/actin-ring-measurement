@@ -42,10 +42,10 @@ Each plate folder has a `Z_Stack_Merged/` subfolder with one multichannel TIFF p
 | Experiment | Plate folder | Fields per well acquired | Fields analysed |
 |---|---|---|---|
 | Exp1 | `2025-11-11_A549_Cellmask_KpsenBasR_1h_plate2_2025-11-12T10_43_01-Measurement 1` | 26 | 10 per well, 599 in total |
-| Exp8 | `2026-01-13_A549_Cellmask_KpSenBasR_1h_plate2_2026-01-14T13_24_13-Measurement 1` | 14 | 10 per well, 597 in total |
-| Exp10 | `2026-01-13_A549_Cellmask_KpSenBasR_1h_plate4_2026-01-14T12_48_47-Measurement 1` | 14 | 10 per well, 597 in total |
+| Exp2 | `2026-01-13_A549_Cellmask_KpSenBasR_1h_plate2_2026-01-14T13_24_13-Measurement 1` | 14 | 10 per well, 597 in total |
+| Exp3 | `2026-01-13_A549_Cellmask_KpSenBasR_1h_plate4_2026-01-14T12_48_47-Measurement 1` | 14 | 10 per well, 597 in total |
 
-All representative images come from Exp10.
+All representative images come from Exp3.
 
 If only the raw Harmony export is available (`Images/` with `Index.xml` and one TIFF per plane), build the stacks first:
 
@@ -84,8 +84,8 @@ This step needs no images.
 
 ```bash
 python replication/paper_stats.py \
-    "<Exp1 plate>/results/<…>.csv" "<Exp8 plate>/results/<…>.csv" "<Exp10 plate>/results/<…>.csv" \
-    --names Exp1 Exp8 Exp10 -o stats_paper/
+    "<Exp1 plate>/results/<…>.csv" "<Exp2 plate>/results/<…>.csv" "<Exp3 plate>/results/<…>.csv" \
+    --names Exp1 Exp2 Exp3 -o stats_paper/
 ```
 
 For each plate separately the script:
@@ -111,16 +111,16 @@ Results on the original per-cell tables:
 |---|---|---|---|---|---|
 | Exp1 | cortical_weighted_density | 164.2 | 191.3 | +27.1 (6.1 to 47.5) | 0.021 |
 | Exp1 | cortical_intensity | 12,290 | 15,550 | +3,269 (2,135 to 4,154) | 0.0001 |
-| Exp8 | cortical_weighted_density | 148.5 | 173.7 | +25.1 (10.5 to 50.2) | 0.007 |
-| Exp8 | cortical_intensity | 10,470 | 12,970 | +2,495 (585 to 3,624) | 0.007 |
-| Exp10 | cortical_weighted_density | 150.0 | 196.6 | +46.6 (22.2 to 68.6) | 0.003 |
-| Exp10 | cortical_intensity | 10,180 | 13,590 | +3,409 (1,639 to 6,270) | 0.002 |
+| Exp2 | cortical_weighted_density | 148.5 | 173.7 | +25.1 (10.5 to 50.2) | 0.007 |
+| Exp2 | cortical_intensity | 10,470 | 12,970 | +2,495 (585 to 3,624) | 0.007 |
+| Exp3 | cortical_weighted_density | 150.0 | 196.6 | +46.6 (22.2 to 68.6) | 0.003 |
+| Exp3 | cortical_intensity | 10,180 | 13,590 | +3,409 (1,639 to 6,270) | 0.002 |
 
 BasR exceeds KpSen in both measurements in all three experiments, and every difference stays significant after correction. Bootstrap intervals can differ slightly between machines; medians and P values are deterministic.
 
 Pooled mixed model over the three plates: `cortical_weighted_density` +33.8 (95 % CI 23.7 to 44.0, q = 1×10⁻⁹), `cortical_intensity` +3,285 (2,538 to 4,031, q = 2×10⁻¹⁶). Well-median ranges (figure panels F and G): weighted density KpSen 90 to 230, BasR 120 to 277, Control median 145; intensity KpSen 5,817 to 15,763, BasR 8,811 to 21,117, Control median 10,911.
 
-The number of measurements that differ between KpSen and BasR varies between plates (7 of 39 in Exp1, 14 in Exp8, 32 in Exp10), so a change restricted to the cortex is best supported by Exp1.
+The number of measurements that differ between KpSen and BasR varies between plates (7 of 39 in Exp1, 14 in Exp2, 32 in Exp3), so a change restricted to the cortex is best supported by Exp1.
 
 ## 2. Single-field analysis and figure
 
@@ -138,13 +138,13 @@ For cell 21 of the example C9_F13, the notebook gives inner, mid and outer Sato-
 
 ## 3. Representative fields
 
-The representative images come from 25 fields of Exp10. Eighteen of them belong to the analysed set and have original results for comparison; they are listed in `replication/field_lists/Exp10_representative_fields.txt`. The other 7 (for example D10_F02 and B5_F14) were used for illustration only and were not measured (`Exp10_representative_not_analysed.txt`).
+The representative images come from 25 fields of Exp3. Eighteen of them belong to the analysed set and have original results for comparison; they are listed in `replication/field_lists/Exp3_representative_fields.txt`. The other 7 (for example D10_F02 and B5_F14) were used for illustration only and were not measured (`Exp3_representative_not_analysed.txt`).
 
 Collect the fields (this creates symbolic links; add `--copy` on Windows):
 
 ```bash
-python replication/prepare_input.py "<Exp10 plate folder>" \
-    replication/field_lists/Exp10_representative_fields.txt  input_rep/
+python replication/prepare_input.py "<Exp3 plate folder>" \
+    replication/field_lists/Exp3_representative_fields.txt  input_rep/
 ```
 
 Run the pipeline:
@@ -159,7 +159,7 @@ Compare with the original results:
 
 ```bash
 python replication/compare_to_reference.py out_rep/results/cytoskeleton_analysis_v3_*.csv \
-    "<Exp10 plate folder>/results/<…>.csv" -o compare_rep/
+    "<Exp3 plate folder>/results/<…>.csv" -o compare_rep/
 ```
 
 Output: `cells_per_field.csv` (cells kept per field in each run), `metric_agreement.csv` (for cells present in both runs, the median ratio re-run/original and the correlation) and `well_medians.csv`. Cell identifiers differ between runs, so cells are paired by area and perimeter.
@@ -169,14 +169,14 @@ Output: `cells_per_field.csv` (cells kept per field in each run), `metric_agreem
 The same commands with the full field list of a plate:
 
 ```bash
-python replication/prepare_input.py "<Exp10 plate folder>" replication/field_lists/Exp10_paper_fields.txt input_exp10/
-python replication/run_v3.py input_exp10/ out_exp10/
-python replication/compare_to_reference.py out_exp10/results/cytoskeleton_analysis_v3_*.csv \
-    "<Exp10 plate folder>/results/<…>.csv" -o compare_exp10/
-python replication/paper_stats.py out_exp10/results/cytoskeleton_analysis_v3_*.csv --names Exp10_rerun -o stats_exp10/
+python replication/prepare_input.py "<Exp3 plate folder>" replication/field_lists/Exp3_paper_fields.txt input_exp3/
+python replication/run_v3.py input_exp3/ out_exp3/
+python replication/compare_to_reference.py out_exp3/results/cytoskeleton_analysis_v3_*.csv \
+    "<Exp3 plate folder>/results/<…>.csv" -o compare_exp3/
+python replication/paper_stats.py out_exp3/results/cytoskeleton_analysis_v3_*.csv --names Exp3_rerun -o stats_exp3/
 ```
 
-Use `Exp1_paper_fields.txt` and `Exp8_paper_fields.txt` for the other plates, or `all` to analyse every field (Exp1 has 26 fields per well, about 1,560 in total). About 600 fields take 10 to 15 h on a 4 GB GPU. On whole plates, `well_medians.csv` is the most informative comparison: re-run and original well medians should lie close to the identity line.
+Use `Exp1_paper_fields.txt` and `Exp2_paper_fields.txt` for the other plates, or `all` to analyse every field (Exp1 has 26 fields per well, about 1,560 in total). About 600 fields take 10 to 15 h on a 4 GB GPU. On whole plates, `well_medians.csv` is the most informative comparison: re-run and original well medians should lie close to the identity line.
 
 The analysis used 10 fields per well, at the same positions in every well; the lists in `field_lists/` hold exactly these fields. Keep `downsampling.enabled` set to false so that the pipeline does not draw its own selection.
 
@@ -190,9 +190,9 @@ Cellpose 4 is required: Cellpose 3 does not know the `cpsam` model and falls bac
 
 ## Agreement with the original analysis
 
-The settings were chosen on the 18 representative Exp10 fields and tested on 20 fields of Exp1 and Exp8 drawn at random beforehand (`field_lists/Exp*_holdout_fields.txt`). Re-runs compared with the original tables by `compare_to_reference.py` (recovered cells are original cells matched by area and perimeter; ratios are medians of re-run/original over these cells, r the cell-level Pearson correlation):
+The settings were chosen on the 18 representative Exp3 fields and tested on 20 fields of Exp1 and Exp2 drawn at random beforehand (`field_lists/Exp*_holdout_fields.txt`). Re-runs compared with the original tables by `compare_to_reference.py` (recovered cells are original cells matched by area and perimeter; ratios are medians of re-run/original over these cells, r the cell-level Pearson correlation):
 
-| | Exp10, 18 fields | Exp1, 10 held-out fields | Exp8, 10 held-out fields |
+| | Exp3, 18 fields | Exp1, 10 held-out fields | Exp2, 10 held-out fields |
 |---|---|---|---|
 | Cells kept, original / re-run | 252 / 256 | 119 / 120 | 218 / 209 |
 | Original cells recovered | 211 (84 %) | 110 (92 %) | 167 (77 %) |
@@ -203,7 +203,7 @@ The settings were chosen on the 18 representative Exp10 fields and tested on 20 
 | skeleton_density | 1.11 | 1.11 | 1.16 |
 | fidelity | 1.30 | 1.30 | 1.39 |
 
-Cell outlines and intensities are reproduced closely. The skeleton is not reproduced pixel for pixel (skeleton density 11 to 16 % higher, branch counts ×1.04, r 0.94 on Exp10), and for about 8 % of the original cells Cellpose finds no matching mask. The reported result is reproduced when re-run plates show the same direction and significance of BasR − KpSen in the statistics of section 1 and well medians in the range of figure panels F and G; for a well-level comparison, re-run whole plates (section 4).
+Cell outlines and intensities are reproduced closely. The skeleton is not reproduced pixel for pixel (skeleton density 11 to 16 % higher, branch counts ×1.04, r 0.94 on Exp3), and for about 8 % of the original cells Cellpose finds no matching mask. The reported result is reproduced when re-run plates show the same direction and significance of BasR − KpSen in the statistics of section 1 and well medians in the range of figure panels F and G; for a well-level comparison, re-run whole plates (section 4).
 
 ## Troubleshooting
 

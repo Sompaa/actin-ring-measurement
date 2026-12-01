@@ -1,4 +1,4 @@
-# Exp8: the 597 fields analysed in the paper (taken from 2026-01-13-A549-KpSen,BasR-1h-Cellmask-2.lemez__2026-01-14T13_24_13-Measurement 1.csv)
+# Exp3: the 597 fields analysed in the paper (taken from 2026-01-13-A549-KpSen,BasR-1h-Cellmask-4.lemez__2026-01-14T12_48_47-Measurement 1.csv)
 B10_F01
 B10_F03
 B10_F04
@@ -91,7 +91,6 @@ B8_F11
 B8_F13
 B9_F01
 B9_F03
-B9_F04
 B9_F05
 B9_F06
 B9_F08
@@ -144,6 +143,7 @@ C4_F03
 C4_F04
 C4_F05
 C4_F06
+C4_F08
 C4_F09
 C4_F10
 C4_F11
@@ -346,7 +346,6 @@ E4_F06
 E4_F08
 E4_F09
 E4_F10
-E4_F11
 E4_F13
 E5_F01
 E5_F03
@@ -410,6 +409,7 @@ F10_F11
 F10_F13
 F11_F01
 F11_F03
+F11_F04
 F11_F05
 F11_F06
 F11_F08
@@ -432,7 +432,6 @@ F3_F03
 F3_F04
 F3_F05
 F3_F06
-F3_F08
 F3_F09
 F3_F10
 F3_F11
@@ -522,6 +521,7 @@ G2_F03
 G2_F04
 G2_F05
 G2_F06
+G2_F08
 G2_F09
 G2_F10
 G2_F11

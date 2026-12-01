@@ -1,4 +1,4 @@
-# Exp10 fields shown in figures but NOT in the paper's analysed set (no reference numbers).
+# Exp3 fields shown in figures but NOT in the paper's analysed set (no reference numbers).
 # You can run them, but there is nothing to compare the result with.
 D10_F02
 E7_F12

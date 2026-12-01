@@ -1,7 +1,7 @@
 """Rebuild Z_Stack_Merged/ from a raw Harmony (Opera Phenix) export.
 
     python replication/build_stacks.py PLATE_DIR
-    python replication/build_stacks.py PLATE_DIR --fields replication/field_lists/Exp10_representative_fields.txt
+    python replication/build_stacks.py PLATE_DIR --fields replication/field_lists/Exp3_representative_fields.txt
 
 PLATE_DIR is the measurement folder holding Images/Index.xml and the raw
 single-plane TIFFs (r03c09f13p01-ch3sk1fk1fl1.tiff ...). For every field it
