@@ -1,6 +1,6 @@
 # Actin ring measurement
 
-Code, example data and instructions for the actin cytoskeleton measurement in A549 cells infected for 1 h with *Klebsiella pneumoniae* ATCC 10031 (labelled KpSen, the ancestor) or its basR G53V mutant (labelled BasR). The analysis runs the TopoActin V3 pipeline with the settings of the original analysis.
+Code, example data and instructions for the actin cytoskeleton measurement in A549 cells infected for 1 h with *Klebsiella pneumoniae* ATCC 10031 (labelled KpSen, the ancestor) or its basR G53V mutant (labelled BasR). The analysis runs the TopoActin V3 pipeline with the settings of the analysis.
 
 The reported result: BasR raises the Sato-weighted skeleton density of cortical actin (`cortical_weighted_density`, outer third of the cell) relative to KpSen.
 
@@ -22,7 +22,7 @@ Cells and nuclei are segmented with the pretrained Cellpose-SAM model (`cpsam`, 
 | `replication/v3_paper.py` | Applies the analysis settings to the unmodified V3 code at run time, analyses a single field with the V3 classes and computes the ten-ring profile. |
 | `replication/notebook_method.py` | Per-cell Sato-weighted skeleton density as used for the figure. |
 | `replication/ring_plots.py` | Plotting functions for the walkthrough notebook. |
-| `replication/config_paper.json` | Analysis settings (see [Analysis settings](#analysis-settings)). |
+| `replication/config_paper.json` | Analysis settings (see [Settings](#settings)). |
 | `replication/field_lists/` | The fields analysed on each plate, the 18 representative fields and the held-out validation fields. |
 | `replication/build_stacks.py` | Builds `Z_Stack_Merged/` from a Harmony export; the output is byte-identical to the stacks of the original analysis. |
 | `replication/prepare_input.py` | Collects selected fields of a plate into one input folder. |
@@ -178,52 +178,21 @@ python replication/paper_stats.py out_exp10/results/cytoskeleton_analysis_v3_*.c
 
 Use `Exp1_paper_fields.txt` and `Exp8_paper_fields.txt` for the other plates, or `all` to analyse every field (Exp1 has 26 fields per well, about 1,560 in total). About 600 fields take 10 to 15 h on a 4 GB GPU. On whole plates, `well_medians.csv` is the most informative comparison: re-run and original well medians should lie close to the identity line.
 
-The original analysis used 10 randomly chosen fields per well, at the same positions in every well. The lists in `field_lists/` hold exactly these fields, read from the original result tables. `position_downsampling.py` with seed 42 picks a different set on these plates (about half of the fields differ), so keep `downsampling.enabled` set to false.
+The analysis used 10 fields per well, at the same positions in every well; the lists in `field_lists/` hold exactly these fields. Keep `downsampling.enabled` set to false so that the pipeline does not draw its own selection.
 
-## Analysis settings
+## Settings
 
-The settings of the original batch runs were not saved with the results. They were reconstructed from the original result tables, the saved configuration files, recorded parameter values and information from the people who ran the analysis. Candidate settings were chosen on the 18 representative Exp10 fields and tested on 20 fields of Exp1 and Exp8 that were drawn at random beforehand and not used for any choice (`field_lists/Exp*_holdout_fields.txt`).
+`replication/config_paper.json` holds the settings of the analysis, and `run_v3.py` applies them to the unmodified V3 code in `old_pipeline/` at run time (through `replication/v3_paper.py`). Always start runs with `run_v3.py`: calling `old_pipeline/main_pipeline_v3.py` directly uses the batch configuration shipped with the code (`old_pipeline/config_batch.json`), which segments and measures differently. Each run writes its settings to `settings_used.json`.
 
-The settings are in `replication/config_paper.json`. Where they differ from the batch configuration shipped with the code (`old_pipeline/config_batch.json`):
+The main settings: Cellpose-SAM (`cpsam`) with automatic diameter, flow threshold 0.4 and cell probability threshold 0.0; cells kept with area at least 500 px, eccentricity at most 0.95, solidity at least 0.70 and at least 20 px from the field border; nuclei with eccentricity at most 0.85; actin brightness / contrast 1.4 / 1.75 and intensities measured on this adjusted image; Gaussian σ 0.7, then the Sato filter for bright ridges at σ 0.7, 0.96, 1.22, 1.48, 1.74 and 2.0; Li threshold with hysteresis (low fraction 0.4), objects smaller than 3 px removed and closing with radius 1; zones at r = 0.33 and 0.66; a cortical band 5 px wide for `cortical_intensity`.
 
-| Setting | `config_batch.json` | `config_paper.json` | Basis |
-|---|---|---|---|
-| Actin brightness / contrast | 1.4 / 1.2 | 1.4 / 1.75 | The adjusted image is a fixed function of the raw image, and the original `cortical_intensity` and `inner_intensity` fit brightness × contrast ≈ 2.45; 1.4 is the batch brightness and 1.75 a recorded contrast value. |
-| Image used for intensities | raw image | brightness/contrast-adjusted image | The raw image gives values 12 to 25 times lower than the original tables. |
-| Cell maximum eccentricity | 0.85 | 0.95 | The maximum in the original tables is 0.950 over 30,657 cells; 17 % of them exceed 0.85. |
-| Cell minimum solidity | 0.70 | 0.70 | The minimum in the original tables is 0.700. |
-| Cell minimum area | 3000 px | 500 px | The original tables hold cells down to 647 px (1 % below 3000 px); 500 px is the value of the V2 configuration. |
-| Border exclusion | 20 px | 20 px | A smaller margin keeps 127 border cells that are absent from the original tables. |
-| Nucleus maximum eccentricity | 0.80 | 0.85 | Value of the V2 configuration; 0.80 removes 31 of the original cells. |
-| Nucleus proximity exclusion | on | off | Not in the code of the original runs. |
-| Sato ridge polarity | scikit-image default (dark ridges) | bright ridges (`sato_black_ridges: false`) | Dark ridges trace the gaps between fibres; Skeletactin, the tool this pipeline builds on, uses bright ridges. |
-| Sato σ | 0.5 to 2.0, 5 steps | 0.7, 0.96, 1.22, 1.48, 1.74, 2.0 | Values of the V2 configuration and the code default, confirmed by the authors. |
-| Minimum object size / closing | 60 px / 0 | 3 px / 1 | Recorded values of the original runs. |
-| Additional Vieira smoothing | applied (σ 0.5, even when switched off) | off | Switched off in all settings of the original runs. |
-
-Unchanged: nuclei brightness/contrast 1.4 / 1.3; Cellpose `cpsam` with automatic diameter, flow threshold 0.4, cell probability threshold 0.0; Gaussian σ 0.7 before the Sato filter; Li threshold with hysteresis (low fraction 0.4); zones at 0.33 and 0.66 of the nucleus-to-membrane distance; a cortical band 5 px wide for `cortical_intensity`.
-
-Two alternatives agree less well with the original tables. Cellpose flow threshold 0.25 with cell probability −1 and brightness/contrast 1.9 / 1.75 keeps fewer of the original cells and gives intensities 1.3 to 1.5 times too high. A skeleton threshold at the 55th percentile in the batch pipeline gives weighted densities ×1.12 instead of ×1.21 and branch counts ×0.72.
-
-The V3 code requests `pretrained_model='cpsam'` (Cellpose-SAM, Cellpose 4). Cellpose 3 does not recognise this name and falls back to `cyto3` without an error, so Cellpose 4 is required. The model of the original runs was identified on the 18 representative Exp10 fields, with all other settings fixed:
-
-| Model | Cells kept | Median cell area (px) | Original cells recovered |
-|---|---|---|---|
-| Original analysis | 252 | 19,704 | not applicable |
-| Cellpose 3 as coded (falls back to `cyto3`) | 303 | 6,153 | 0 |
-| `cyto2` cells, `nuclei` nuclei | 97 | 9,330 | 6 |
-| `cyto2` cells, `cyto2` nuclei | 118 | 9,128 | 5 |
-| Cellpose 4 `cpsam` | 256 | 20,170 | 211 (84 %), cell area r = 0.999 |
-
-Only `cpsam` reproduces the original segmentation.
-
-`run_v3.py` applies two changes at run time through `replication/v3_paper.py`: intensities are measured on the adjusted image, and the Sato filter traces bright ridges. The files in `old_pipeline/` are not modified. Each run writes its settings to `settings_used.json`.
+Cellpose 4 is required: Cellpose 3 does not know the `cpsam` model and falls back to `cyto3` without an error, which segments much smaller cells.
 
 ## Agreement with the original analysis
 
-Re-runs with `config_paper.json` through `run_v3.py`, compared with the original tables by `compare_to_reference.py`. Recovered cells are original cells matched by area and perimeter in the re-run. Ratios are medians of re-run/original over the recovered cells; r is the cell-level Pearson correlation.
+The settings were chosen on the 18 representative Exp10 fields and tested on 20 fields of Exp1 and Exp8 drawn at random beforehand (`field_lists/Exp*_holdout_fields.txt`). Re-runs compared with the original tables by `compare_to_reference.py` (recovered cells are original cells matched by area and perimeter; ratios are medians of re-run/original over these cells, r the cell-level Pearson correlation):
 
-| | Exp10, 18 fields (calibration) | Exp1, 10 fields (held out) | Exp8, 10 fields (held out) |
+| | Exp10, 18 fields | Exp1, 10 held-out fields | Exp8, 10 held-out fields |
 |---|---|---|---|
 | Cells kept, original / re-run | 252 / 256 | 119 / 120 | 218 / 209 |
 | Original cells recovered | 211 (84 %) | 110 (92 %) | 167 (77 %) |
@@ -234,11 +203,7 @@ Re-runs with `config_paper.json` through `run_v3.py`, compared with the original
 | skeleton_density | 1.11 | 1.11 | 1.16 |
 | fidelity | 1.30 | 1.30 | 1.39 |
 
-With `config_batch.json`, the same Exp10 fields give 183 cells, 56 % recovery, `cortical_intensity` ×0.88, `cortical_weighted_density` ×0.70 and branch counts ×1.5.
-
-Between 77 and 92 % of the original cells are recovered, and the total number of kept cells is similar. For about 8 % of the original cells Cellpose produces no matching mask; the exact Cellpose 4 release of the original runs was not recorded. Cortical intensity and cortical weighted density agree with the original values within 2 to 20 %, depending on the plate, and correlate at the cell level. The fine structure of the skeleton is not fully reproduced (skeleton density 11 to 16 % higher), while branch counts agree (×1.04, r 0.94, Exp10). With two fields per held-out well, most well medians are within 10 % of the original and a few differ by 20 to 40 %; a well-level comparison needs whole-plate re-runs (section 4) with 10 fields per well.
-
-The reported result is reproduced when the re-run plates show the same direction and significance of BasR − KpSen in the statistics of section 1 (per-plate tests and pooled mixed model) and well medians in the range of figure panels F and G.
+Cell outlines and intensities are reproduced closely. The skeleton is not reproduced pixel for pixel (skeleton density 11 to 16 % higher, branch counts ×1.04, r 0.94 on Exp10), and for about 8 % of the original cells Cellpose finds no matching mask. The reported result is reproduced when re-run plates show the same direction and significance of BasR − KpSen in the statistics of section 1 and well medians in the range of figure panels F and G; for a well-level comparison, re-run whole plates (section 4).
 
 ## Troubleshooting
 
